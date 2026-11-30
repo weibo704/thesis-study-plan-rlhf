@@ -39,44 +39,35 @@ Most personally, I want to thank Beth Noveck, my former co-op program advisor. S
 
 # Abstract of the Thesis
 
-Large language models readily produce plausible study plans, but rank their own
-output poorly. This thesis asks whether a reward model trained on human
-preference feedback can select better plans than the language model's own
-ordering, in a recommendation setting rather than a conversational one.
-
-A catalog of 1,899 online courses in computer science, data science and software
-development was assembled from three public sources, with an agent-derived
-taxonomy of 188 skills and a 254-edge prerequisite graph. The reward function,
-taxonomy and prerequisite graph were frozen and content-hashed as a single
-bundle before any policy was run, removing the possibility of tuning the ground
-truth after observing a result. An architectural firewall prevents any component
-that produces a recommendation from reading the prerequisite graph, the reward
-specification, or a learner's hidden state.
-
-A generator writes six candidate study plans per learner from a 25-course
-retrieved shortlist, and a reward model trained on pairwise preferences selects
-among them. On held-out learners the preference model improves mean return over
-the language model's own first choice by **+0.1136 ± 0.0745**, an effect that
-survives a control separating *scoring* from *having more candidates*: selecting
-randomly among six candidates is worse than taking the first (−0.1940 ± 0.1001).
-A decomposition of the pipeline shows retrieval contributes most (+1.9828),
-generation a real but smaller amount (+0.3707), and the language model's
-self-ranking leaves +0.2872 unclaimed.
-
-Two findings are of independent interest. The model trained on noisy pairwise
-preferences slightly outperformed one regressed directly on the true reward
-(0.7121 against 0.6819), indicating that learning from comparisons cost nothing
-against learning from the answer key. The same model recovered a 4.6:1 asymmetry
-between over- and under-challenging a learner without ever observing a reward
-value, against a 3:1 asymmetry in the frozen specification.
-
-Diagnostic work establishes that the selector sits at the ceiling of what a
-linear model on seven features can achieve: perfect labels buy +0.003, additional
-features reduce performance, and every variant falls within every other's
-confidence interval. The remaining headroom is an evaluation-power problem before
-it is a modelling one. The system was deployed as a web application with durable
-event storage and an interface exposing how each recorded preference reshapes the
-recommendation.
+Self-directed learners choosing from open online course catalogs face a
+sequencing problem rather than a selection problem: a course may be
+well-reviewed and well-matched to a stated goal and still be the wrong thing
+to take next. Large language models readily generate plausible ordered study
+plans, yet rank their own output poorly, leaving measurable value unclaimed.
+This work develops a reproducible pipeline for learning that ranking from
+preference feedback, progressing from catalog construction through
+pre-registered reward specification to inference-time selection. From three
+public datasets we assemble 1,899 computing courses, an agent-derived taxonomy
+of 188 skills, a 254-edge prerequisite graph and a 500-learner simulated
+population. The reward function, taxonomy and graph are frozen and
+content-hashed before any policy runs, and an architectural firewall prevents
+any component producing a recommendation from reading them, at a measured cost
+indistinguishable from zero. A generator writes six candidate plans per learner
+from a 25-course retrieved shortlist, and a Bradley–Terry reward model fitted
+on noisy pairwise preferences selects among them, improving mean return over
+the model's own first choice by +0.1136 ± 0.0745 on held-out learners. A
+control separates scoring from candidate count: selecting randomly among the
+same six is worse than taking the first (−0.1940 ± 0.1001). Decomposing the
+pipeline attributes +1.9828 to retrieval, +0.3707 to generation, and +0.2872
+to the ordering the generator fails to supply. Notably, the preference-trained
+model slightly outperformed one regressed directly on the true reward (0.7121
+against 0.6819) and recovered a 4.6:1 asymmetry between over- and
+under-challenging a learner without ever observing a reward value. Ablation
+establishes that the selector reaches the ceiling of what a linear model on
+seven features can achieve, bounding the remaining headroom as a limit of
+evaluation power rather than of method. Overall, this work demonstrates that
+preference-learned selection recovers value a language model leaves unclaimed
+in ordered recommendation, under disciplines that make the result checkable.
 
 # 1 Introduction
 
