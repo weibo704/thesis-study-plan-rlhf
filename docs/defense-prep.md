@@ -54,140 +54,185 @@ population was simulated against them.
 | Study plans | 122 | Goal-ancestor closures, mean depth 13.6 |
 | Learners | 500 | Stratified 200/175/125 by level |
 
-### Decisions you should be able to defend instantly
+### Decisions you should be able to answer instantly
 
-**Why drop edX?** It contributed 298 arms with zero skills and zero ratings,
-which made the provider perfectly predictable from the feature matrix
-(AUC 1.000). Any reward term over duration or rating would have been partly a
-provider term. Dropping it removed the confound structurally.
+**"Why did you drop edX?"**
 
-**Why drop Udemy?** 22,000 rows, but no descriptions, skill tags or difficulty.
-It would have left ~85% of the item space title-only, turning the result into
-a measurement of which platform documents its courses better.
+> "It gave me 298 courses with no skills and no ratings at all — edX just
+> doesn't have a skills column. And that made the platform perfectly
+> predictable from the feature matrix. A classifier could tell edX from
+> Coursera with an AUC of 1.0, just from which fields were missing. So any
+> reward term involving duration or rating would partly have been measuring
+> which platform the course came from. Dropping edX removed that structurally
+> instead of me trying to correct for it."
 
-**Why stratify the learners instead of matching the catalog?** The catalog is
-49% beginner. On a matched population the difficulty term is inert for most
-learners — measured directly, two reward specs differing 2.7× on the
-over-challenge weight produced *identical* top-10 lists for a beginner.
+**"Why not use Udemy? It's 22,000 courses."**
 
-**Why is 52.5% of the description text damaged?** Replacement characters were
-baked in at the original scrape. Encoding detection initially fell through to
-cp1252 and a repair library masked it; fixing detection revealed the true
-extent. The bytes are gone. This is in Limitations.
+> "No descriptions, no skill tags, no difficulty levels. If I'd included it,
+> around 85% of my item space would have been title-only, and the result would
+> really have been a measurement of which platform documents its courses
+> better."
 
-### If they ask about the catalog being stale
+**"Why are your learners stratified instead of matching the catalog?"**
 
-It is, and say so: snapshots span 2020–2024, so `nlp-and-llm` holds only 26
-courses and the item space under-represents what a learner today most wants.
-What it does *not* threaten is the method — the question is whether a reward
-model ranks better than a generator, and that comparison is internal to
-whatever catalog is used.
+> "Because the catalog is 49% beginner, and on a matched population the
+> difficulty term stops doing anything for most learners. I actually checked
+> this — I took two reward specifications that differed by almost three times
+> on the over-challenge penalty, and for a beginner they produced identical
+> top-10 lists. They only diverged for advanced learners. So matching the
+> catalog would have meant most of my population couldn't see the effect I was
+> studying."
 
----
+**"Half your course descriptions are corrupted?"**
 
-## 3. The RL question — rehearse this one
+> "Yes, 52.5% contain replacement characters, and they were baked in when the
+> dataset was originally scraped — the bytes are gone.
+>
+> I'd actually add that I only found this because the encoding detection was
+> wrong in a way that hid it. It was falling through to cp1252, and the repair
+> library I was using made the output look fine. Fixing the detection is what
+> revealed the real extent. It's in Limitations."
 
-### The question that will come, in the form it will come
+**"Your catalog is from 2020 to 2024. Isn't it out of date?"**
 
-> *"Where is the reinforcement learning? You did not optimise a policy."*
-
-**Answer it directly and immediately. Do not get defensive — the premise is
-partly correct.**
-
-Suggested answer:
-
-> "Correct — no policy gradient is run and no generator is fine-tuned. The
-> work uses the **reward-modelling half of RLHF** and applies the learned
-> reward at **inference time** rather than folding it into a policy. That is
-> the route Cobbe et al. took with verifiers for mathematical reasoning. I
-> chose it for three reasons: the generator stays fixed so the scorer's
-> contribution is measurable on identical candidates; it needs no fine-tuning
-> budget; and with a fixed catalog the action space is combinatorial, so
-> best-of-N over generated candidates is tractable where policy optimisation
-> over sequences is not. Separately, the baseline family *is* sequential
-> decision-making — LinUCB and a model-based planner — and those establish
-> that learning helps in this item space at all."
-
-### The four algorithms, precisely
-
-**1. LinUCB — contextual bandit (§4.7 baseline).**
-Shared-weight linear UCB over 9 context–action interaction features, α = 0.6,
-ridge λ = 1.0, candidate set 60 per step.
-
-*Why shared weights and not disjoint per-arm parameters?* With 1,899 arms and
-a few thousand interactions, each arm would see one or two pulls and nothing
-would be learned. Shared weights also make an unseen arm scorable from its
-features, which is what cold start requires.
-
-*Why LinUCB and not Thompson sampling or ε-greedy?* Three reasons: the linear
-payoff makes the learned weights **inspectable**, which matters when the
-question is *what* the model learned; the UCB bonus makes exploration
-directed rather than random; and Li et al. established the offline-evaluation
-protocol this logging design follows.
-
-**2. Model-based one-step lookahead — the planner (§4.7).**
-`score(a) = r̂(s,a) + γ · max_a' r̂(s',a')` with **γ = 0.85** and 25 successor
-actions sampled per simulated state. It reuses LinUCB's θ as r̂, so the *only*
-difference from the bandit is the lookahead. The transition model is the
-agent's own and uses observable data only — a course teaches the skills listed
-in `course_skills`, so taking it raises mastery of those. **It never reads the
-prerequisite graph.**
-
-*Why one step and not full value iteration?* The state space is the power set
-of 188 skills crossed with a continuous level. One-step lookahead is what the
-learned reward model can actually support; deeper search would compound r̂'s
-error rather than reduce it.
-
-*Why does it barely help (+0.0640, d = 0.23)?* Be ready for this — it is the
-weakest result. Because nothing in the current reward requires lookahead: goal
-completion pays nothing (`w_goal_terminal = 0`), so a myopic policy loses
-almost nothing by being myopic. §5.3 explains, §5.4 states it, and the fix is
-named in future work.
-
-**3. Bradley–Terry preference model — the contribution (§3.8).**
-Logistic regression on *feature differences*, fitted by gradient descent,
-L2 λ = 1.0, 300 iterations, **no intercept**.
-
-*Why Bradley–Terry and not a regression on ratings?* People compare more
-reliably than they rate, and a rating is not comparable across people. The
-subtraction φ_a − φ_b also cancels anything constant about the learner, which
-is why pairs are built within a learner and never across two.
-
-*Why no intercept?* A constant appears on both sides of the subtraction and
-cancels. The feature vector carries a bias term and the fit assigns it
-**+0.000**, exactly as the algebra requires — a small but genuine check that
-the implementation matches the model.
-
-**4. Online Bradley–Terry update — the deployed path (§3.9).**
-One gradient step per comparison, warm-started from the offline weights as a
-prior, anchored back with a pull term:
-`θ ← θ + lr·[(1−p)·x − anchor·(θ − prior)]`, lr = 0.35, anchor = 0.02.
-
-*Why warm-start instead of refitting?* Thirty real comparisons cannot identify
-seven weights from zero, but they can say where the simulated ones are wrong.
-*Why the anchor?* So one anomalous click cannot erase the offline fit.
-**Say explicitly that this is a mechanism demonstration, not a statistical
-result.**
-
-### Follow-ups to expect
-
-**"Why not DPO or PPO?"** Both optimise a *generator*. Here the generator is a
-hosted model that is not fine-tuned, and the contribution under test is the
-scorer. Best-of-N isolates that contribution — the same six candidates are
-re-ranked by every rule, so nothing but the ranking varies. Fine-tuning would
-confound the two.
-
-**"Isn't best-of-N just reranking, not RL?"** It is inference-time selection
-against a learned reward, which is one of the two standard ways to use a
-reward model. The reward model itself is learned exactly as in RLHF. Concede
-the terminology and hold the substance.
-
-**"Your reward model is linear. Why not a neural network?"** Tried and
-measured. Interaction terms, squared terms and a 15-feature set all moved the
-result less than its confidence interval (§4.6). With 120 training learners
-the binding constraint is sample size, not model class.
+> "It is. My NLP and LLM family only has 26 courses, which is exactly the area
+> someone would want today. I list it as a limitation.
+>
+> What I'd say in its defence is that it doesn't threaten the method. The
+> question I'm asking is whether a learned reward model ranks better than the
+> generator does, and that comparison is internal to whichever catalog you
+> use. A fresher catalog would change the absolute numbers, not the contrast."
 
 ---
+
+## 3. The RL question — rehearse this one out loud
+
+### The question, in the form it will come
+
+> *"Where is the reinforcement learning? You didn't optimise a policy."*
+
+The premise is partly right, so don't fight it. Concede in the first sentence,
+then explain the choice.
+
+**What to actually say:**
+
+> "That's fair — I didn't. There's no policy gradient here and I never
+> fine-tuned the generator.
+>
+> What I used is the first half of RLHF. You learn a reward model from human
+> comparisons, and then you've got two options: optimise a policy against it,
+> or use it to pick at inference time. I went with the second. That's what
+> Cobbe's verifier paper did for math problems.
+>
+> Three reasons. First, if I fine-tune the generator I can't tell whether the
+> gain came from better generation or better selection. Keeping it fixed means
+> the same six plans get re-ranked by every method, so the only thing that
+> varies is the ranking. Second, I didn't have the budget to fine-tune
+> anything. Third, the action space here is combinatorial — ordered sets of
+> five courses out of 1,899 — and best-of-N handles that where policy
+> optimisation over sequences really doesn't.
+>
+> And the bandit and the planner baselines are sequential decision-making.
+> Those are there to show that learning helps in this item space at all,
+> before I get to the preference stuff."
+
+Then stop. Let them follow up.
+
+### If they push: "so is this even RL?"
+
+> "Depends where you draw the line, and I'd rather not argue about the label.
+> The reward model is learned exactly the way RLHF learns one — from pairwise
+> human comparisons, Bradley–Terry. What I do with it afterwards is selection
+> rather than policy optimisation. If the committee wants to call that
+> preference-based ranking rather than RL, I won't push back. The substance is
+> the same either way."
+
+### The four algorithms — how to talk about each
+
+**LinUCB (the bandit baseline).**
+
+> "It's a contextual bandit with a linear reward model and an exploration
+> bonus. Nine features describing the learner–course pair, alpha of 0.6.
+>
+> The one design choice worth mentioning is that the weights are shared across
+> all arms rather than one parameter set per arm. With 1,899 courses and a few
+> thousand interactions, per-arm parameters would mean each course gets pulled
+> once or twice and nothing is learned. Sharing also means a course the system
+> has never shown can still be scored from its features — which is what cold
+> start needs.
+>
+> I picked LinUCB over Thompson sampling mainly because the weights are
+> readable. I care what the model learned, not just how well it scored."
+
+**The planner.**
+
+> "Same learned reward model as the bandit, plus one step of lookahead. Score a
+> course by its immediate reward, then add the discounted best next step.
+> Gamma is 0.85.
+>
+> The important bit is that it reuses the bandit's weights, so the *only*
+> difference between the two policies is the lookahead. That isolates what
+> planning is worth.
+>
+> I kept it to one step because the state is basically which of 188 skills
+> you've mastered. You can't search deep over that, and going deeper would just
+> compound the error in the learned reward rather than reduce it."
+
+**If they ask why the planner barely helps — and they will:**
+
+> "Honestly, because nothing in my reward function requires looking ahead.
+> Completing the goal pays nothing — that weight is set to zero in this bundle.
+> So a myopic policy loses almost nothing by being myopic.
+>
+> I think that's a reward specification problem rather than a planning
+> problem, and it's the first thing I'd fix. If finishing paid out at the end,
+> you'd have a credit assignment problem that a bandit structurally can't
+> solve and a planner can. That's in future work."
+
+**Bradley–Terry.**
+
+> "It's logistic regression, but on the *difference* between two plans'
+> feature vectors, with the label being which one the person picked.
+>
+> Why comparisons instead of ratings — people are much more reliable at saying
+> 'this one' than at giving a number, and a number isn't comparable between
+> two people anyway. One person's 3 out of 5 is another's 5.
+>
+> The subtraction does something nice too. Anything constant about the person
+> — whether they're hard to please — shows up in both plans and cancels. That's
+> also why I only ever build pairs within one learner, never across two.
+>
+> And there's no intercept, because a constant cancels in the subtraction. I
+> left a bias feature in the vector as a check, and the fit gives it exactly
+> zero, which is what the algebra says it should."
+
+**The online update, for the deployed version.**
+
+> "For real users I start from the offline weights as a prior and take one
+> gradient step per comparison, with a pull back toward the prior so one odd
+> click can't wreck it.
+>
+> The reason is sample size. Thirty real comparisons can't identify seven
+> weights from scratch, but they can tell you where the simulated ones are
+> wrong. I'd call that a demonstration of the mechanism rather than a
+> statistical result, and I say so in the thesis."
+
+### Other follow-ups
+
+**"Why not DPO or PPO?"**
+
+> "Both of those train the generator. My generator is a hosted model I'm not
+> fine-tuning, and the thing I'm actually testing is the scorer. If I fine-tuned
+> as well, I couldn't separate the two effects. Best-of-N keeps the candidates
+> identical so only the ranking changes."
+
+**"Your reward model is linear. Why not a neural net?"**
+
+> "I tried. Interaction terms, squared terms, and a bigger fifteen-feature set
+> — none of them moved the result by more than its confidence interval. With
+> 120 training learners the constraint is sample size, not model class. That's
+> section 4.6, and I report it as a ceiling rather than pretending the linear
+> model was a design choice."
 
 ## 4. Future work — say these in priority order
 
@@ -215,54 +260,121 @@ A sample-size sweep at matched label noise would distinguish them.
 empty label column; ~100 hand labels closes the one unmeasured step in the
 data chapter.
 
-### If asked "what would you do differently?"
+### "What would you do differently?"
 
-Have an honest answer ready. A good one: **start collecting real preferences
-earlier.** The simulator was built first and the deployment last, and §5.6
-suggests the simulator and real learners disagree on the sign of goal
-coverage. Had that been known in month two, the reward specification would
-have been different.
+Have a real answer ready — "nothing" sounds defensive and "everything" sounds
+unconfident. This one is true:
 
----
-
-## 5. The six hardest questions
-
-**"Your preferences are simulated. What have you actually shown?"**
-That a reward model trained on comparisons that are wrong 36% of the time
-selects better than the generator's own ordering, under a reward frozen before
-any run. What it does *not* show is that real learners share the simulated
-preferences — and §5.6 gives direct evidence they partly do not. State the
-limitation before they do.
-
-**"A 51% win rate is barely better than chance."**
-24% of the time the model picks the plan the LLM already put first — agreement,
-counted as a non-win. Among the 76% where it overrides, it wins **67%**, gains
-+0.3459 when right and loses 0.2549 when wrong. Both framings are in §4.4.
-
-**"d = 0.33 is a small effect."**
-Agreed, and it is reported as small. The comparison that matters is against
-the ceiling: the oracle selector reaches 0.8438, the feedback model 0.7121,
-the generator 0.5985 — so it captures roughly half the available headroom, and
-§4.6 shows the remainder is bounded by evaluation power.
-
-**"The taxonomy and graph are LLM-generated. Isn't this circular?"**
-It would be, which is why the firewall exists. No component producing a
-recommendation reads the graph, the reward spec or hidden state, enforced by a
-build assertion on real file reads. And the cost was measured: a feature
-exposing the oracle graph learned a weight of −0.011.
-
-**"n = 80 held-out learners is small."**
-Yes — and §4.6 makes that the finding rather than hiding it. Several selector
-variants differ by amounts the experiment cannot resolve, so the honest
-conclusion is a ceiling on the evaluation rather than on the method.
-
-**"Why should anyone trust these numbers?"**
-`python -m pipeline.evidence_audit` recomputes 45 headline claims from the
-parquet and compares them against the text, exiting non-zero on any
-disagreement. 194 tests. Every model call is cached, so the pipeline replays
-offline. Appendix A.2 maps each result to the file supporting it.
+> "I'd have collected real preferences much earlier. I built the simulator
+> first and deployed the app almost last, so I only got real comparisons in
+> the final weeks. And those comparisons suggest my simulated learners and
+> real people disagree about goal coverage — opposite signs.
+>
+> If I'd known that in month two, I'd have specified the reward differently.
+> The whole study rests on the simulator being a reasonable stand-in, and I
+> left checking that assumption until it was too late to act on."
 
 ---
+
+## 5. The six hardest questions, answered out loud
+
+Numbers spoken the way you'd actually say them. Nobody says "plus zero point
+one one three six."
+
+### "Your preferences are simulated. What have you actually shown?"
+
+> "That a reward model trained on comparisons that are wrong about a third of
+> the time still picks better plans than the language model's own ordering —
+> and against a reward function I froze and hashed before I ran anything.
+>
+> What it doesn't show is that real people share those simulated preferences.
+> And I have some evidence they partly don't. I collected 52 real comparisons
+> through the deployed app, and on two of the seven features the weights come
+> out with the opposite sign. It's far too small a sample to conclude anything
+> from, but I'd rather put it in the thesis than leave it out. It's in section
+> 5.6."
+
+### "A 51% win rate is barely better than chance."
+
+> "That number is misleading and I probably should have led with the
+> breakdown.
+>
+> About a quarter of the time my model picks the exact plan the language model
+> already put first. That's a difference of zero, and I counted it as a
+> non-win. But it's the model agreeing, not failing.
+>
+> If you look only at the cases where it actually overrides the LLM — about
+> three quarters of them — it wins two times out of three. And when it wins it
+> gains about a third of a point, when it loses it drops about a quarter. So
+> it intervenes selectively and it's right more often than not when it does.
+>
+> Both numbers are in section 4.4. Fifty-one percent is the honest headline.
+> Sixty-seven is what it means."
+
+### "The effect size is small."
+
+> "It is, and I report it as small — Cohen's d is about 0.33.
+>
+> The way I'd frame it is against the ceiling. If you could pick perfectly from
+> those six plans you'd get 0.84. The language model's own first pick gets 0.60.
+> My model gets 0.71. So it closes roughly half the gap between the generator
+> and a perfect selector.
+>
+> And section 4.6 is about why it doesn't close more. I tested whether better
+> labels, more features, or a nonlinear model would help, and none of them
+> moved it beyond the confidence interval. At 80 held-out learners the
+> experiment genuinely can't resolve differences that size. So the remaining
+> half is a limit on my evaluation, not something I left on the table through
+> laziness."
+
+### "Your taxonomy and prerequisite graph are LLM-generated. Isn't that circular?"
+
+> "It would be, and that's exactly why the firewall is there.
+>
+> The problem would be this: the prerequisite edges are partly derived from
+> course difficulty, and difficulty is also what the recommender scores on. If
+> those edges reached the recommender while the reward was paying for
+> prerequisite satisfaction, the system would win by construction and the
+> result would be meaningless.
+>
+> So nothing that produces a recommendation is allowed to read the graph, the
+> reward spec, or the learner's hidden state. It's enforced by a build check
+> that tracks actual file reads, not by me being careful.
+>
+> And I measured what that discipline costs. I built a feature that exposes the
+> oracle graph to the reward model, and it learned a weight of basically zero —
+> minus 0.011. So the firewall costs nothing here. That's a measurement, not an
+> assumption."
+
+### "Eighty held-out learners is a small sample."
+
+> "Agreed. And rather than work around it I made it the finding.
+>
+> Section 4.6 compares four versions of the selector, and they all land inside
+> each other's confidence intervals. The interval is roughly half the size of
+> the effect I'm measuring. To resolve a difference of about one percent I'd
+> need something like a hundred times more learners.
+>
+> So the honest conclusion is that the ceiling is on the evaluation, not on the
+> method. I'd rather say that than report the best-looking variant and call it
+> an improvement."
+
+### "Why should we trust these numbers?"
+
+> "Three things.
+>
+> There's a script that recomputes every headline number from the saved data
+> and checks it against what the thesis says. It fails if anything disagrees.
+> Right now it verifies 45 out of 45.
+>
+> There are 194 tests, and the one I care about most checks that the features
+> the live system serves are in the same order the reward model was fitted on.
+> If those ever drifted, every plan would still get a score, every number would
+> still look reasonable, and the wrong plan would come out on top. Nothing else
+> would catch it.
+>
+> And every model call is cached, so the whole pipeline replays offline with no
+> API access. Appendix A.2 maps each result to the file that supports it."
 
 ## 6. Three things to say before being asked
 
