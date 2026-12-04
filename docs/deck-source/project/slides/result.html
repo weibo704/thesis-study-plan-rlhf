@@ -1,0 +1,25 @@
+<section id="result" data-transition="fade">
+<p class="eyebrow">The result — and the control that gives it meaning</p>
+<h2>Preference-learned selection beats the generator’s own ordering</h2>
+<table>
+<tr><th width="46%">Paired contrast, 80 held-out learners</th><th width="18%">Difference</th><th width="16%">95% CI</th><th width="20%">Verdict</th></tr>
+<tr class="band"><td><b>Feedback model over the raw LLM</b></td><td><b>+0.1136</b></td><td>±0.0745</td><td><b>established</b></td></tr>
+<tr><td>Scoring over random sampling</td><td>+0.3075</td><td>±0.0995</td><td>established</td></tr>
+<tr class="band"><td><b>More candidates alone, no scoring</b></td><td><b>−0.1940</b></td><td>±0.1001</td><td><b>established</b></td></tr>
+</table>
+<hr class="divider">
+<div class="row">
+  <div class="card bad">
+    <p class="num">−0.1940</p>
+    <p class="lab">Picking randomly from the same six is <b>worse</b> than taking the first.
+    So the gain is not “more options helped.” It is the scoring.</p>
+  </div>
+  <div class="card good">
+    <p class="num">67%</p>
+    <p class="lab">Win rate where the model <i>overrides</i> the LLM. It agrees 24% of the
+    time — a difference of zero, counted as a non-win. That is what makes the
+    headline read 51%.</p>
+  </div>
+</div>
+<aside>Put the control on screen at the same time as the headline. If you show +0.1136 alone the first question is "so more candidates helped?" — answer it before it is asked. On the 51%: own the presentation choice, say you should have led with the breakdown.</aside>
+</section>

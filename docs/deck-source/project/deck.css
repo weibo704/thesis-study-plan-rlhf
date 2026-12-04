@@ -1,0 +1,94 @@
+:root {
+  --ink: #1A2238;
+  --paper: #FBFAF7;
+  --body: #4A5468;
+  --amber: #9A5B00;
+  --indigo: #35459B;
+  --rule: #DFDAD0;
+  --panel: #F2EFE8;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Public Sans", Verdana, sans-serif;
+}
+
+/* ---- type scale: 120 / 72 / 44 / 32 / 26 ---- */
+h1 { font-family: "EB Garamond", Georgia, serif; font-size: 108px; font-weight: 600;
+     line-height: 1.04; margin: 0; letter-spacing: -1px; }
+h2 { font-family: "EB Garamond", Georgia, serif; font-size: 68px; font-weight: 600;
+     line-height: 1.1; margin: 0 0 32px 0; }
+h3 { font-family: "Public Sans", Verdana, sans-serif; font-size: 30px; font-weight: 700;
+     margin: 0 0 12px 0; color: var(--ink); }
+p  { font-size: 32px; line-height: 1.5; color: var(--body); margin: 0 0 20px 0; }
+
+.eyebrow { font-size: 26px; font-weight: 700; letter-spacing: 3px;
+           text-transform: uppercase; color: var(--amber); margin: 0 0 28px 0; }
+.lead { font-size: 40px; line-height: 1.42; color: var(--ink); }
+.small { font-size: 26px; color: var(--body); }
+.note { font-size: 24px; color: var(--body); }
+
+/* ---- cover ---- */
+.cover { background: var(--ink); }
+.cover h1 { color: var(--paper); font-size: 96px; }
+.cover .eyebrow { color: #D9A24A; }
+.cover .meta { font-size: 30px; color: #B9C0D2; margin: 0; line-height: 1.6; }
+.cover .rule { width: 180px; height: 5px; background: #D9A24A;
+               margin: 44px 0 44px 0; border: 0; }
+
+/* ---- statement slide ---- */
+.statement { background: var(--ink); }
+.statement h2 { color: var(--paper); font-size: 84px; }
+.statement p { color: #C6CCDC; font-size: 36px; }
+.statement .eyebrow { color: #D9A24A; }
+
+/* ---- big number ---- */
+.hero { font-family: "EB Garamond", Georgia, serif; font-size: 190px;
+        font-weight: 600; line-height: 1; color: var(--amber); margin: 0; }
+.hero-sm { font-family: "EB Garamond", Georgia, serif; font-size: 110px;
+           font-weight: 600; line-height: 1; margin: 0; color: var(--ink); }
+.hero-cap { font-size: 28px; color: var(--body); margin: 14px 0 0 0; line-height: 1.4; }
+
+/* ---- layout ---- */
+.row { display: flex; gap: 48px; }
+.row-3 { display: flex; gap: 36px; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; }
+
+.card { background: var(--panel); border-radius: 16px; padding: 36px 36px 32px 36px;
+        flex: 1; }
+.card p { font-size: 27px; margin: 0; line-height: 1.45; }
+.card .num { font-family: "EB Garamond", Georgia, serif; font-size: 72px;
+             font-weight: 600; color: var(--ink); line-height: 1; margin: 0 0 10px 0; }
+.card .lab { font-size: 25px; color: var(--body); margin: 0; }
+
+.good { background: #EFF3EC; }
+.good .num { color: #2E6B3E; }
+.bad { background: #F7EEE9; }
+.bad .num { color: #9A3B1C; }
+.flat .num { color: var(--body); }
+
+/* ---- table ---- */
+table { font-family: "Public Sans", Verdana, sans-serif; font-size: 29px;
+        color: var(--ink); width: 100%; }
+th { font-weight: 700; color: var(--ink); padding: 14px 18px; }
+td { padding: 14px 18px; color: var(--body); }
+tr.band { background: var(--panel); }
+
+/* ---- list ---- */
+ul { margin: 0; padding: 0 0 0 36px; }
+li { font-size: 31px; line-height: 1.5; color: var(--body); margin: 0 0 18px 0; }
+li b { color: var(--ink); }
+
+/* ---- misc ---- */
+.divider { width: 100%; height: 2px; background: var(--rule); border: 0; margin: 36px 0; }
+.tag { display: inline-block; font-size: 24px; font-weight: 700; color: var(--paper);
+       background: var(--amber); padding: 8px 18px; border-radius: 999px; }
+.tag-quiet { display: inline-block; font-size: 24px; font-weight: 700;
+             color: var(--indigo); background: #E7E9F6; padding: 8px 18px;
+             border-radius: 999px; }
+/* 24px is the floor Slides enforces; 23 would be dropped. */
+.footnote { position: absolute; left: 128px; bottom: 72px; font-size: 24px;
+            color: #80848F; margin: 0; width: 1600px; }

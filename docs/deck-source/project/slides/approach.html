@@ -1,0 +1,23 @@
+<section id="approach" data-transition="fade">
+<p class="eyebrow">The question, and the shape of the answer</p>
+<h2>Can a reward model trained on human preferences<br>rank those plans better than the model that wrote them?</h2>
+<div class="row-3" style="margin-top:12px">
+  <div class="card">
+    <p class="num">25</p>
+    <p class="lab">RETRIEVE</p>
+    <p style="margin-top:14px">Embed the learner’s goal, take the 25 nearest courses out of 1,899.</p>
+  </div>
+  <div class="card">
+    <p class="num">6</p>
+    <p class="lab">GENERATE</p>
+    <p style="margin-top:14px">An LLM writes six distinct five-course plans, each ordered, from that shortlist only.</p>
+  </div>
+  <div class="card good">
+    <p class="num">1</p>
+    <p class="lab">SELECT</p>
+    <p style="margin-top:14px">A Bradley–Terry model fitted on pairwise preferences picks one. It never sees a reward value.</p>
+  </div>
+</div>
+<p class="footnote">The generator is never fine-tuned. The same six candidates are re-ranked by every method, so only the ranking varies.</p>
+<aside>If asked "where is the RL" — this is the slide to be standing on. Say: reward-modelling half of RLHF, applied at inference time, which is the route Cobbe's verifier paper took. The generator stays fixed on purpose: it's what makes the scorer's contribution measurable.</aside>
+</section>

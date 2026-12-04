@@ -1,0 +1,27 @@
+<section id="discipline" data-transition="fade">
+<p class="eyebrow">Two disciplines the result depends on</p>
+<h2>So the answer couldn’t be tuned into existence</h2>
+<div class="row">
+  <div class="card">
+    <p class="tag">PRE-REGISTRATION</p>
+    <h3 style="margin-top:24px">The reward is frozen before anything runs</h3>
+    <p>In a simulator study the reward function <i>is</i> the ground truth.
+    Tuning its weights after seeing a policy lose would invalidate the whole
+    result.</p>
+    <p>The reward, the taxonomy and the prerequisite graph are hashed together
+    as one bundle — changing either of the latter would change what the reward
+    <i>means</i> while leaving its own hash untouched.</p>
+  </div>
+  <div class="card">
+    <p class="tag-quiet">FIREWALL</p>
+    <h3 style="margin-top:24px">The recommender cannot read the answer key</h3>
+    <p>Nothing that produces a recommendation may read the prerequisite graph,
+    the reward spec, or a learner’s hidden state. Enforced by a build check on
+    real file reads.</p>
+    <p>Without it the system would win by construction: the edges derive from
+    difficulty, and difficulty is what the recommender scores on.</p>
+  </div>
+</div>
+<p class="footnote">And the cost was measured, not assumed: a feature exposing the oracle graph to the reward model learned a weight of −0.011.</p>
+<aside>Lead with the measured cost — "I didn't just assert the firewall was free, I tested it." That −0.011 is the line that makes this slide land rather than sound like process for its own sake.</aside>
+</section>

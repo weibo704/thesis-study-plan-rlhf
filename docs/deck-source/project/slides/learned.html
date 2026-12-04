@@ -1,0 +1,25 @@
+<section id="learned" class="statement" data-transition="fade">
+<p class="eyebrow">What the model learned</p>
+<h2>It recovered a rule<br>it was never shown</h2>
+<div class="row">
+  <div class="col grow">
+    <p class="hero" style="color:#D9A24A">4.6 : 1</p>
+    <p class="hero-cap" style="color:#C6CCDC">The penalty it learned for pushing a learner
+    <b style="color:#FBFAF7">past</b> their level, against the penalty for leaving them
+    <b style="color:#FBFAF7">under</b>-challenged.</p>
+    <p class="hero-cap" style="color:#C6CCDC;margin-top:26px">The frozen reward encodes
+    <b style="color:#FBFAF7">3 : 1</b>. It got the shape right and overshot the magnitude.</p>
+  </div>
+  <div class="col grow">
+    <p>The model never observes a reward value. It sees only which of two
+    plans a learner picked — and those picks are wrong about a third of the
+    time by construction.</p>
+    <p>It also learned that difficulty should <b style="color:#FBFAF7">rise</b> across
+    a plan. That is sequencing behaviour emerging from preferences, not
+    something specified.</p>
+    <p style="color:#D9A24A"><b>And it slightly outperformed a model regressed
+    directly on the true reward — 0.7121 against 0.6819.</b></p>
+  </div>
+</div>
+<aside>This is the most interesting result in the thesis and the one to spend time on. Learning from comparisons cost nothing against learning from the answer key. Two explanations — ranking objective suiting a ranking task, or noise as regularisation — and the data doesn't separate them. Say that; it's in future work.</aside>
+</section>

@@ -1,0 +1,29 @@
+<section id="ceiling" data-transition="fade">
+<p class="eyebrow">What bounds the result</p>
+<h2>The selector captures about half<br>the available headroom — and that is a ceiling</h2>
+<div class="row">
+  <div class="col grow">
+    <table>
+      <tr><th width="58%">What I changed</th><th width="22%">Gain</th><th width="20%">Captured</th></tr>
+      <tr class="band"><td>Linear, 7 features — reported</td><td>+0.1194</td><td>48.7%</td></tr>
+      <tr><td>Perfect, noiseless labels</td><td>+0.1220</td><td>49.7%</td></tr>
+      <tr class="band"><td>All 15 aggregate features</td><td>+0.0984</td><td>40.1%</td></tr>
+      <tr><td>Plus per-position features</td><td>+0.1323</td><td>54.0%</td></tr>
+    </table>
+    <p class="small" style="margin-top:26px">Interaction terms, squared terms and
+    two orders of magnitude of regularisation were also tested. None moved it.</p>
+  </div>
+  <div class="col grow">
+    <div class="card">
+      <h3>Every variant falls inside every other variant’s confidence interval</h3>
+      <p>Perfect labels buy +0.003, so feedback quality isn’t the constraint.
+      More features make it worse. The training curve is flattening, not climbing.</p>
+      <p style="margin-top:18px"><b>At 80 held-out learners the experiment cannot
+      tell these apart.</b> Resolving a difference of +0.013 would need roughly
+      two orders of magnitude more learners.</p>
+    </div>
+  </div>
+</div>
+<p class="footnote">So the remaining headroom is a limit of evaluation power, not of method. Reported as a ceiling rather than as slack.</p>
+<aside>Volunteer this rather than waiting for "n=80 is small". Making the sample-size limit the finding is stronger than defending against it. If asked why not a neural reward model — it's on this slide: tested, moved nothing, constraint is sample size not model class.</aside>
+</section>
