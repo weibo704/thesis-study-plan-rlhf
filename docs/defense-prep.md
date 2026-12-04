@@ -5,6 +5,103 @@ is in §3 and it is worth rehearsing out loud before anything else here.
 
 ---
 
+## 0. The opening — first two minutes
+
+Say this almost word for word. The job of an opening is to make the committee
+want the next eighteen minutes, and the way to do that is to hand them a
+problem they recognise and a number that surprises them.
+
+### The opening
+
+> "Say you want to move into data analysis. You're comfortable with Excel,
+> you've never written code, and you've got about five hours a week.
+>
+> You search Coursera and you get nineteen hundred results. And here's the
+> thing — most of them are fine. Well reviewed, well taught, genuinely
+> relevant. So the problem isn't finding a good course. The problem is knowing
+> which one to take *first*, and what comes after it.
+>
+> That's a sequencing problem, not a selection problem. And a course that's
+> perfectly good can still be the wrong thing to take next — because it
+> assumes something you don't know yet, or because it repeats something you
+> already do.
+>
+> *[pause]*
+>
+> Now, large language models are genuinely good at this. If I give one a
+> learner's goal and a shortlist of real courses, it writes a sensible
+> five-course plan with a reason for the order. That part works.
+>
+> But I found something it doesn't do well. If I ask it for six plans and then
+> ask which is best, it picks the wrong one. Not occasionally — systematically.
+> In my experiments, the best of its own six plans is worth about three tenths
+> of a point more than the one it put first.
+>
+> That gap is what this thesis is about. The model can generate; it can't rank
+> what it generated. So the question I asked is:
+>
+> **Can a reward model trained on human preferences rank those plans better
+> than the model that wrote them?**
+>
+> The short answer is yes, by about a tenth of a point on held-out learners,
+> and I'll show you the control that makes that number mean something.
+>
+> To get there I had to build three things: a catalog with real difficulty and
+> prerequisite structure, a simulated population to evaluate against, and a
+> reward function I froze before I ran anything so I couldn't tune my way to a
+> result. I'll go through those, then the results, then what I'd do next."
+
+### Delivery notes
+
+**Pause after "repeats something you already do."** That's the end of the
+problem statement. Let it sit for a beat before you pivot to the model.
+
+**"Not occasionally — systematically"** is the line that earns their
+attention. Slow down on it.
+
+**Don't say the pipeline first.** The catalog took most of your time and it is
+tempting to lead with it. Resist that. It's the means, not the point, and an
+opening that starts with data collection loses the room.
+
+**Give the answer away.** Some people hold the result back for suspense. Don't
+— a committee listens better when it knows where you're going, and "the short
+answer is yes" buys you permission to spend five minutes on method.
+
+### The 60-second version, if you're told to be brief
+
+> "A learner choosing from nineteen hundred online courses doesn't have a
+> selection problem, they have a sequencing problem — a good course can still
+> be the wrong thing to take next.
+>
+> Language models write good study plans but rank them badly. Ask one for six
+> plans and its own first choice is worth about three tenths of a point less
+> than the best of the six.
+>
+> So I trained a reward model on pairwise human preferences to do that ranking
+> instead, and it beats the model's own ordering by about a tenth of a point
+> on held-out learners. I'll show the control that rules out it being an
+> artefact of just having more options.
+>
+> Everything is evaluated against a reward function I froze and hashed before
+> running anything, and no part of the recommender can read the answer key."
+
+### If you demo the live app instead
+
+You have a deployed system, and a 30-second demo opening is stronger than any
+slide — but only if it is rehearsed and the network is known good.
+
+> "Before I start — this is running live. *[type a goal, hit the button]*
+> While that generates: it's retrieving twenty-five courses out of nineteen
+> hundred, writing six different study plans, and scoring them with a model
+> trained on preference feedback. *[plans appear]* Those two are what a
+> participant compares. Which one would you take?"
+
+**Only do this if you have tested it on the room's wifi that morning**, and
+have the screenshots on the next slide as a fallback. A demo that hangs costs
+more than it buys.
+
+---
+
 ## 1. Structure: how to present 20 minutes
 
 Allocate by *where the evidence is*, not by how long each part took to build.
